@@ -1,29 +1,32 @@
 # SkillUp — Aprende creando
+Plataforma educativa full stack para aprender HTML, CSS, JavaScript y Python con retos, XP, niveles, rachas, proyectos y un tutor con IA (SkillUp AI). Proyecto final de Jóvenes CreaTIvos.
 
-SkillUp es un prototipo educativo para jóvenes que quieren aprender tecnología a través de rutas de aprendizaje, retos interactivos y proyectos personales.
+## Estructura
+- `frontend/` — sitio estático (HTML, CSS, JS) publicado en GitHub Pages. `admin.html` es el panel del administrador.
+- `backend/` — API Node.js + Express + SQLite: reportes de ayuda, login de admin (JWT + bcrypt) y SkillUp AI.
+- `.github/workflows/pages.yml` — publica `frontend/` en GitHub Pages en cada push a `main`.
 
-## Cómo abrirlo
-1. Descomprime `SkillUp.zip`.
-2. Abre la carpeta en Visual Studio Code.
-3. Abre `index.html` en el navegador (puedes usar la extensión Live Server).
+## Requisitos del proyecto final
+| Requisito | Dónde está |
+|---|---|
+| Home con marca propia | `frontend/index.html` (marca SkillUp) |
+| Catálogo | Rutas de aprendizaje y retos |
+| Formulario de contacto real | Centro de ayuda → API → base de datos |
+| Panel admin con login | `frontend/admin.html` + `/api/admin/*` |
+| IA personalizada | SkillUp AI (`/api/ai/chat`), adaptada al nivel y retos del estudiante |
+| Frontend y backend separados, API y BD | `frontend/`, `backend/`, SQLite |
+| Responsive, animaciones, estados de carga y errores | CSS y `script.js` |
 
-## Funciones incluidas
-- Dashboard de progreso, XP y nivel.
-- Navegación entre Inicio, Rutas, Retos y Mis proyectos.
-- 12 retos en 3 rutas (Fundamentos web, JavaScript y Python) con estados Resolver / Continuar / Repetir.
-- Login de demostración, perfil editable (nombre y avatar) y centro de ayuda (FAQ + formulario).
-- Niveles automáticos, racha real, progreso por ruta y editor de proyectos HTML/CSS/JS con vista previa.
-- XP por completar retos.
-- Guardado de progreso y proyectos en `localStorage`.
-- Diseño adaptable a celular y computador.
+## Ejecutar en local
+1. `cd backend && cp .env.example .env` y completa los valores (contraseña de admin, clave de IA).
+2. `npm install && npm start` (API en http://localhost:3000).
+3. Abre `frontend/index.html` con Live Server. Panel admin: `frontend/admin.html`.
 
-## Publicarlo con GitHub Pages
-1. Crea un repositorio nuevo en GitHub.
-2. Sube `index.html`, `styles.css`, `script.js` y `README.md` a la raíz.
-3. En el repositorio, entra a **Settings → Pages**.
-4. En **Build and deployment**, selecciona `Deploy from a branch`.
-5. Selecciona `main` y `/ (root)` y guarda.
-6. Espera a que GitHub Pages publique tu sitio. El enlace aparecerá en la sección Pages.
+## Publicar
+1. **Backend** (Render o Railway): directorio raíz `backend`, comando `npm start`. Define las variables de `.env.example` en el servicio y pon `ALLOWED_ORIGIN` con la URL de GitHub Pages (sin barra final). La base SQLite necesita un disco persistente; si el plan gratuito no lo ofrece, los reportes se pierden al reiniciar.
+2. Pon la URL del backend en `frontend/config.js` y haz commit.
+3. **Frontend:** en GitHub → Settings → Pages → Source: **GitHub Actions**. Cada push a `main` lo publica.
 
-## Nota
-Es un prototipo front-end. El progreso se guarda en el navegador de cada usuario. No incluye cuentas reales, servidor ni base de datos compartida.
+## Notas de seguridad y alcance
+- Nunca subas `.env` ni la clave de la IA (ya están en `.gitignore`).
+- El progreso de los estudiantes y el login de estudiante son de demostración y viven en `localStorage`. La autenticación real solo existe para el administrador.
