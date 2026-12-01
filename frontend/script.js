@@ -49,6 +49,23 @@ const challengeData=RAW.map(([id,type,title,description,question,options,answer,
 });
 
 const USER=localStorage.getItem("skillupUser"); // sesión de DEMO (sin contraseña); la autenticación real llega con el backend
+// Retos de escribir código. [id, ruta, tipo, título, descripción, enunciado, código, respuestas aceptadas, xp, explicación, pista]
+// tipo: "fill" = completar el código · "fix" = encontrar el error
+const CODE=[
+["htmlfilla","html","fill","Enlace en pestaña nueva","Atributos de enlaces.","Completa el código para que el enlace se abra en una pestaña nueva.",'<a href="https://skillup.dev" ___="_blank">Ir</a>',["target"],40,'target="_blank" abre el enlace en una pestaña nueva.',"Es un atributo de 6 letras que indica dónde abrir el enlace."],
+["cssfill","html","fill","Centra el título","Alineación de texto.","Completa la regla para centrar el texto del título.","h1 { text-align: ___; }",["center"],40,"text-align: center centra el texto horizontalmente.","Es la palabra en inglés para «centro»."],
+["htmlfix","html","fix","Lista sin cerrar","Cierra bien las etiquetas.","Este código tiene un error. Escribe la etiqueta de cierre que falta.","<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n",["</ul>"],50,"Toda lista <ul> debe cerrarse con </ul>.","Falta cerrar la lista, no sus elementos."],
+["cssfix","html","fix","Propiedad inventada","Corrige la propiedad.","Esta regla no funciona. Escribe la propiedad correcta para cambiar el color del texto.","p { text-color: red; }",["color"],50,"La propiedad correcta es color; text-color no existe en CSS.","Es una sola palabra, sin guion."],
+["jsfillcl","js","fill","Muestra en consola","Imprime un valor.","Completa el código para mostrar «Hola» en la consola.",'console.___("Hola");',["log"],40,"console.log() imprime valores en la consola.","Son tres letras."],
+["jsfillfn","js","fill","Función flecha","Funciones flecha.","Completa la función flecha que devuelve el doble de n.","const doble = n ___ n * 2;",["=>"],50,"=> separa los parámetros del cuerpo en una función flecha.","Parece una flecha que apunta a la derecha."],
+["jsfixeq","js","fix","Comparar, no asignar","= frente a ===.","Este if tiene un error. Escribe la condición correcta (lo que va dentro del paréntesis).",'let edad = 15;\nif (edad = 18) {\n  console.log("Mayor");\n}',["edad===18","edad==18"],60,"Un solo = asigna. Para comparar se usa == o ===.","Ahora asigna un valor en lugar de comparar."],
+["jsfixlet","js","fix","Constante que cambia","const y let.","Este código da error. Escribe la palabra clave con la que se debe declarar total para poder cambiar su valor.","const total = 5;\ntotal = total + 1;\nconsole.log(total);",["let"],50,"const no permite reasignar; let sí.","Es la palabra que permite reasignar."],
+["pyfillif","python","fill","Completa el if","Condicional.","Completa el código para imprimir «Mayor» solo si edad es mayor o igual a 18.",'edad = 20\nif edad ___ 18:\n    print("Mayor")',[">="],40,">= significa mayor o igual que.","Son dos símbolos: mayor que e igual."],
+["pyfillfor","python","fill","Completa el ciclo","Recorre una lista.","Completa el ciclo para recorrer la lista.",'frutas = ["pera", "uva"]\nfor fruta ___ frutas:\n    print(fruta)',["in"],40,"for elemento in lista recorre cada elemento.","Es una palabra de dos letras en inglés."],
+["pyfixcolon","python","fix","Falta un símbolo","Sintaxis de def.","Este código da error. Escribe el símbolo que falta al final de la línea con def.",'def saludar()\n    print("Hola")',[":"],50,"La línea def termina con dos puntos.","Son dos puntos, uno sobre otro."],
+["pyfixprint","python","fix","Error de mayúsculas","Nombres de funciones.","Este código da error. Escribe el nombre correcto de la función que muestra texto.",'Print("Hola, Python")',["print"],50,"Python distingue mayúsculas de minúsculas: la función es print.","Se escribe todo en minúscula."]
+];
+challengeData.push(...CODE.map(([id,type,kind,title,description,question,code,accepted,xp,explanation,hint])=>({id,type,kind,title,description,question,code,accepted,xp,explanation,hint})));
 const KEY="skillupState2:"+(USER||"invitado"); // datos separados por usuario // clave nueva: evita heredar el progreso ficticio de la versión anterior
 const fresh=()=>({avatar:"🙂",xp:0,completed:{},started:{},days:[],projects:[],activity:[]});
 let state=load(),activeChallenge=null,answered=false,toastTimer,currentFilter="all",draft={},tab="html",editingId=null;
@@ -109,7 +126,7 @@ function renderActivity(){
 function renderChallenges(f=currentFilter){
   $("#challengeGrid").innerHTML=challengeData.filter(c=>f==="all"||c.type===f).map(c=>{
     const [btn,txt]=state.completed[c.id]?["Repetir reto","✓ Completado"]:state.started[c.id]?["Continuar reto","En progreso"]:["Resolver reto","Sin iniciar"];
-    return `<article class="challenge-card ${state.completed[c.id]?"done":""}"><span class="challenge-type">${ROUTES[c.type].toUpperCase()} · ${c.xp} XP</span><h3>${escapeHTML(c.title)}</h3><p>${escapeHTML(c.description)}</p><div class="challenge-foot"><span>${txt}</span><button data-open-challenge="${c.id}">${btn} →</button></div></article>`;
+    return `<article class="challenge-card ${state.completed[c.id]?"done":""}"><span class="challenge-type">${ROUTES[c.type].toUpperCase()}${c.kind?" · "+(c.kind==="fill"?"COMPLETAR CÓDIGO":"ENCONTRAR EL ERROR"):""} · ${c.xp} XP</span><h3>${escapeHTML(c.title)}</h3><p>${escapeHTML(c.description)}</p><div class="challenge-foot"><span>${txt}</span><button data-open-challenge="${c.id}">${btn} →</button></div></article>`;
   }).join("");
 }
 function setFilter(f){currentFilter=f;document.querySelectorAll(".filter[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===f));renderChallenges(f);}
@@ -120,7 +137,10 @@ function openChallenge(id){
   $("#modalSymbol").textContent=c.type==="js"?"JS":c.type==="python"?"Py":"</>";
   $("#modalTitle").textContent=c.title;$("#modalQuestion").textContent=c.question;
   $("#modalFeedback").textContent="";$("#modalFeedback").className="modal-feedback";$("#modalNext").hidden=true;
-  $("#modalOptions").innerHTML=c.options.map((o,i)=>`<button class="answer-option" data-answer="${i}">${escapeHTML(o)}</button>`).join("");
+  $("#modalOptions").innerHTML=c.kind
+    ?`<pre class="code-box">${escapeHTML(c.code)}</pre><form id="codeForm"><input id="codeIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tu respuesta…" aria-label="Tu respuesta"><button class="primary-button" type="submit">Comprobar</button></form>`
+    :c.options.map((o,i)=>`<button class="answer-option" data-answer="${i}">${escapeHTML(o)}</button>`).join("");
+  if(c.kind)setTimeout(()=>$("#codeIn")&&$("#codeIn").focus(),60);
   $("#challengeModal").classList.add("open");$("#challengeModal").setAttribute("aria-hidden","false");
 }
 function closeChallenge(){$("#challengeModal").classList.remove("open");$("#challengeModal").setAttribute("aria-hidden","true");}
@@ -256,4 +276,18 @@ $("#aiForm").addEventListener("submit",async e=>{
     bot.textContent=d.reply;aiHistory.push({role:"assistant",content:d.reply});
   }catch{bot.textContent="SkillUp AI no está disponible ahora. Prueba más tarde o escribe al administrador más abajo.";aiHistory.pop();}
   log.scrollTop=log.scrollHeight;
+});
+
+/* Retos de escribir código: se ignoran espacios y tipo de comillas, pero no mayúsculas */
+const norm=t=>t.replace(/\s+/g,"").replace(/'/g,'"');
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="codeForm")return;
+  e.preventDefault();if(answered)return;
+  const c=activeChallenge,val=$("#codeIn").value,fb=$("#modalFeedback");
+  if(!val.trim()){fb.textContent="Escribe tu respuesta primero.";fb.className="modal-feedback bad";return;}
+  if(!c.accepted.some(a=>norm(a)===norm(val))){fb.textContent="Aún no. Pista: "+c.hint;fb.className="modal-feedback bad";return;}
+  answered=true;$("#codeIn").disabled=true;e.target.querySelector("button").disabled=true;
+  fb.textContent=c.explanation;fb.className="modal-feedback good";
+  if(!state.completed[c.id])completeChallenge(c);else showToast("¡Reto repetido! Ya habías ganado estos XP.");
+  $("#modalNext").hidden=false;
 });
