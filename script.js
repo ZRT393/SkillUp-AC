@@ -1,123 +1,181 @@
-const challengeData = [
-  {id:"link",type:"html",title:"Etiqueta misteriosa",description:"Reconoce una etiqueta esencial de HTML.",question:"¿Qué etiqueta HTML se utiliza para crear un enlace a otra página?",options:["<link>","<a>","<href>","<url>"],answer:1,explanation:"¡Correcto! La etiqueta <a> crea enlaces. El atributo href indica el destino.",xp:40},
-  {id:"heading",type:"html",title:"Un título importante",description:"Elige la etiqueta adecuada para el título principal.",question:"¿Cuál es la etiqueta semántica para el título principal de una página?",options:["<title>","<h1>","<head>","<header>"],answer:1,explanation:"¡Eso es! <h1> representa el encabezado principal visible del contenido.",xp:40},
-  {id:"style",type:"html",title:"Dale color",description:"Una pregunta rápida sobre estilos web.",question:"¿Qué tecnología se utiliza principalmente para cambiar colores y estilos de una página?",options:["HTML","CSS","SQL","Git"],answer:1,explanation:"¡Bien! CSS controla la presentación visual de los documentos HTML.",xp:40},
-  {id:"variable",type:"js",title:"Caja de valores",description:"Practica variables en JavaScript.",question:"¿Qué palabra puedes usar para declarar una variable que puede cambiar?",options:["const","let","fixed","change"],answer:1,explanation:"¡Correcto! let permite declarar variables cuyo valor puede reasignarse.",xp:50},
-  {id:"event",type:"js",title:"¡Haz clic!",description:"Aprende cómo responder a una acción.",question:"¿Qué método escucha un evento en un elemento del DOM?",options:["addEventListener()","listenNow()","onAction()","watchClick()"],answer:0,explanation:"¡Excelente! addEventListener() registra una función para responder a un evento.",xp:50},
-  {id:"logic",type:"logic",title:"Lógica rápida",description:"Piensa como programador.",question:"Si x = 4 y luego x = x + 3, ¿cuánto vale x?",options:["4","7","12","43"],answer:1,explanation:"¡Así es! El valor inicial era 4; al sumarle 3, queda 7.",xp:40}
+/* SkillUp · Fase 1 — frontend con localStorage (demo). La persistencia definitiva vendrá con el backend. */
+const ROUTES={html:"Fundamentos web",js:"JavaScript",python:"Python"};
+// Rangos de XP por nivel (ajustables): [XP mínimo, nombre]
+const LEVELS=[[0,"Explorador"],[50,"Aprendiz"],[120,"Creador"],[200,"Desarrollador"],[320,"Maestro"],[450,"Innovador"]];
+// [id, ruta, título, descripción, pregunta, opciones, índice correcto, xp, explicación]
+const RAW=[
+["link","html","Etiqueta misteriosa","Reconoce una etiqueta esencial de HTML.","¿Qué etiqueta HTML se utiliza para crear un enlace a otra página?",["<link>","<a>","<href>","<url>"],1,40,"¡Correcto! La etiqueta <a> crea enlaces; href indica el destino."],
+["heading","html","Un título importante","Elige la etiqueta del título principal.","¿Cuál es la etiqueta semántica para el título principal de una página?",["<title>","<h1>","<head>","<header>"],1,40,"¡Eso es! <h1> es el encabezado principal visible."],
+["style","html","Dale color","Una pregunta rápida sobre estilos.","¿Qué tecnología se usa principalmente para cambiar colores y estilos de una página?",["HTML","CSS","SQL","Git"],1,40,"¡Bien! CSS controla la presentación visual."],
+["cssbox","html","Cajas con estilo","Espacios en CSS.","¿Qué propiedad CSS agrega espacio dentro de un elemento, entre el contenido y su borde?",["margin","padding","gap","border"],1,40,"padding es el espacio interno; margin es el externo."],
+["variable","js","Caja de valores","Practica variables en JavaScript.","¿Qué palabra puedes usar para declarar una variable que puede cambiar?",["const","let","fixed","change"],1,50,"¡Correcto! let permite reasignar el valor."],
+["event","js","¡Haz clic!","Responde a una acción del usuario.","¿Qué método escucha un evento en un elemento del DOM?",["addEventListener()","listenNow()","onAction()","watchClick()"],0,50,"addEventListener() registra una función para responder a un evento."],
+["func","js","Mi primera función","Bloques de código reutilizables.","¿Cuál es la forma correcta de declarar una función en JavaScript?",["function saludar(){}","def saludar():","fn saludar(){}","func saludar[]"],0,50,"En JavaScript se usa la palabra function."],
+["array","js","Listas en JS","Trabaja con arreglos.","Si lista=[\"a\",\"b\",\"c\"], ¿qué devuelve lista[1]?",["\"a\"","\"b\"","\"c\"","undefined"],1,50,"Los índices empiezan en 0, así que lista[1] es el segundo elemento."],
+["logic","python","Lógica rápida","Piensa como programador.","Si x = 4 y luego x = x + 3, ¿cuánto vale x?",["4","7","12","43"],1,40,"El valor inicial era 4; al sumarle 3 queda 7."],
+["pyprint","python","Hola, Python","Tu primera salida en pantalla.","¿Qué función muestra texto en pantalla en Python?",["echo()","print()","console.log()","show()"],1,40,"print() muestra texto o valores en la consola."],
+["pyloop","python","Ciclos","Repite acciones.","¿Qué palabra inicia un ciclo que recorre una lista en Python?",["for","loop","each","repeat"],0,50,"for recorre cada elemento de una secuencia."],
+["pylist","python","Listas en Python","Guarda varios valores.","¿Cómo se crea una lista en Python?",["(1, 2, 3)","{1, 2, 3}","[1, 2, 3]","<1, 2, 3>"],2,50,"Las listas usan corchetes []. Los paréntesis crean tuplas."]
 ];
+const challengeData=RAW.map(([id,type,title,description,question,options,answer,xp,explanation])=>({id,type,title,description,question,options,answer,xp,explanation}));
 
-const defaultState = {xp:120,completed:["heading","style","variable"],projects:[],activity:[]};
-let state = loadState();
-let activeChallenge = null;
-let answered = false;
-let toastTimer;
+const KEY="skillupState2"; // clave nueva: evita heredar el progreso ficticio de la versión anterior
+const fresh=()=>({xp:0,completed:{},started:{},days:[],projects:[],activity:[]});
+let state=load(),activeChallenge=null,answered=false,toastTimer,currentFilter="all",draft={},tab="html",editingId=null;
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY))};}catch{return fresh();}}
+function saveState(){localStorage.setItem(KEY,JSON.stringify(state));}
+const $=s=>document.querySelector(s);
+const fmt=d=>d.toLocaleDateString("en-CA"); // YYYY-MM-DD en hora local
+const today=()=>fmt(new Date());
+function showToast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600);}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-function loadState(){
-  try{
-    const saved = JSON.parse(localStorage.getItem("skillupState"));
-    return saved ? {...defaultState,...saved} : structuredClone(defaultState);
-  }catch{return structuredClone(defaultState);}
+// Nivel calculado automáticamente según el XP
+function levelInfo(xp){
+  let i=0;LEVELS.forEach((l,k)=>{if(xp>=l[0])i=k;});
+  const next=LEVELS[i+1];
+  return {n:i+1,name:LEVELS[i][1],next:next?next[0]:null,nextName:next?next[1]:"",pct:next?(xp-LEVELS[i][0])/(next[0]-LEVELS[i][0])*100:100};
 }
-function saveState(){localStorage.setItem("skillupState",JSON.stringify(state));}
-function $(selector){return document.querySelector(selector);}
-function showToast(message){
-  const toast=$("#toast");toast.textContent=message;toast.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
+// Racha: días consecutivos reales con al menos un reto completado
+function calcStreak(){
+  const set=new Set(state.days),d=new Date();let n=0;
+  if(!set.has(fmt(d)))d.setDate(d.getDate()-1);
+  while(set.has(fmt(d))){n++;d.setDate(d.getDate()-1);}
+  return n;
 }
 function updateStats(){
+  const done=Object.keys(state.completed).length,total=challengeData.length,L=levelInfo(state.xp);
   $("#xpTotal").innerHTML=`${state.xp} <small>XP</small>`;
-  $("#completedTotal").innerHTML=`${state.completed.length} <small>/ ${challengeData.length}</small>`;
-  $("#challengeProgress").style.width=`${Math.min(100,state.completed.length/challengeData.length*100)}%`;
-  const level=Math.floor(state.xp/100)+1;
-  $("#levelTotal").innerHTML=`${level} <small>${level<3?"Explorador":level<6?"Creador":"Innovador"}</small>`;
+  $("#completedTotal").innerHTML=`${done} <small>/ ${total}</small>`;
+  $("#challengeProgress").style.width=`${done/total*100}%`;
+  $("#levelTotal").innerHTML=`${L.n} <small>${L.name}</small>`;
+  $("#levelBar").style.width=`${L.pct}%`;
+  $("#levelNext").textContent=L.next?`Faltan ${L.next-state.xp} XP para ${L.nextName}`:"¡Nivel máximo!";
+  $("#levelName").textContent=L.name;
+  $("#streakCount").textContent=calcStreak();
+  Object.keys(ROUTES).forEach(r=>{ // progreso real por ruta
+    const t=challengeData.filter(c=>c.type===r),d=t.filter(c=>state.completed[c.id]).length,p=Math.round(d/t.length*100);
+    document.querySelectorAll(`[data-bar="${r}"]`).forEach(e=>e.style.width=p+"%");
+    document.querySelectorAll(`[data-pct="${r}"]`).forEach(e=>e.textContent=p+"%");
+    document.querySelectorAll(`[data-pct-text="${r}"]`).forEach(e=>e.textContent=`${d} de ${t.length} retos`);
+  });
+  const week=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return state.activity.filter(a=>a.date===fmt(d)).reduce((s,a)=>s+a.xp,0);});
+  const sum=week.reduce((a,b)=>a+b,0),max=Math.max(...week,1);
+  $(".stat-trend").textContent=sum?`+${sum} XP esta semana`:"Sin datos todavía";
+  document.querySelectorAll(".mini-bars i").forEach((b,i)=>b.style.height=`${Math.max(8,week[i]/max*100)}%`);
 }
 function renderActivity(){
-  const list=$("#activityList");
-  const activities=state.activity.slice(0,4);
-  if(!activities.length){list.innerHTML='<div class="empty-state">Completa un reto para ver tu actividad.</div>';return;}
-  list.innerHTML=activities.map((item,i)=>`<div class="activity-item"><span class="activity-check ${i%2?"check-blue":""}">✓</span><div><strong>${escapeHTML(item.title)}</strong><small>Reto completado</small></div><b>+${item.xp} XP</b></div>`).join("");
+  const a=state.activity.slice(0,4);
+  $("#activityList").innerHTML=a.length?a.map((it,i)=>`<div class="activity-item"><span class="activity-check ${i%2?"check-blue":""}">✓</span><div><strong>${escapeHTML(it.title)}</strong><small>Reto completado</small></div><b>+${it.xp} XP</b></div>`).join(""):'<div class="empty-state">Completa un reto para ver tu actividad.</div>';
 }
-function renderChallenges(filter="all"){
-  const grid=$("#challengeGrid");
-  const filtered=challengeData.filter(c=>filter==="all"||c.type===filter);
-  grid.innerHTML=filtered.map(c=>{
-    const done=state.completed.includes(c.id);
-    return `<article class="challenge-card ${done?"done":""}"><span class="challenge-type">${c.type.toUpperCase()} · ${c.xp} XP</span><h3>${escapeHTML(c.title)}</h3><p>${escapeHTML(c.description)}</p><div class="challenge-foot"><span>${done?"✓ Completado":"Reto interactivo"}</span><button data-open-challenge="${c.id}">${done?"Repetir":"Resolver"} →</button></div></article>`;
+// Estados: sin iniciar → Resolver · iniciado → Continuar · completado → Repetir
+function renderChallenges(f=currentFilter){
+  $("#challengeGrid").innerHTML=challengeData.filter(c=>f==="all"||c.type===f).map(c=>{
+    const [btn,txt]=state.completed[c.id]?["Repetir reto","✓ Completado"]:state.started[c.id]?["Continuar reto","En progreso"]:["Resolver reto","Sin iniciar"];
+    return `<article class="challenge-card ${state.completed[c.id]?"done":""}"><span class="challenge-type">${ROUTES[c.type].toUpperCase()} · ${c.xp} XP</span><h3>${escapeHTML(c.title)}</h3><p>${escapeHTML(c.description)}</p><div class="challenge-foot"><span>${txt}</span><button data-open-challenge="${c.id}">${btn} →</button></div></article>`;
   }).join("");
 }
-function renderProjects(){
-  const list=$("#projectList");
-  if(!state.projects.length){list.innerHTML='<div class="empty-state">Todavía no tienes proyectos. ¡Agrega tu primera idea arriba!</div>';return;}
-  list.innerHTML=state.projects.map(p=>`<article class="saved-project"><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description)}</p><button data-delete-project="${p.id}">Eliminar proyecto</button></article>`).join("");
-}
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-}
+function setFilter(f){currentFilter=f;document.querySelectorAll(".filter[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===f));renderChallenges(f);}
 function openChallenge(id){
-  activeChallenge=challengeData.find(c=>c.id===id);if(!activeChallenge)return;
-  answered=false;
-  $("#modalSymbol").textContent=activeChallenge.type==="js"?"JS":activeChallenge.type==="logic"?"?":"</>";
-  $("#modalTitle").textContent=activeChallenge.title;
-  $("#modalQuestion").textContent=activeChallenge.question;
-  $("#modalFeedback").textContent="";$("#modalFeedback").className="modal-feedback";
-  $("#modalNext").hidden=true;
-  $("#modalOptions").innerHTML=activeChallenge.options.map((option,i)=>`<button class="answer-option" data-answer="${i}">${escapeHTML(option)}</button>`).join("");
+  const c=challengeData.find(x=>x.id===id);if(!c)return;
+  activeChallenge=c;answered=false;
+  if(!state.completed[id]&&!state.started[id]){state.started[id]=today();saveState();renderChallenges();}
+  $("#modalSymbol").textContent=c.type==="js"?"JS":c.type==="python"?"Py":"</>";
+  $("#modalTitle").textContent=c.title;$("#modalQuestion").textContent=c.question;
+  $("#modalFeedback").textContent="";$("#modalFeedback").className="modal-feedback";$("#modalNext").hidden=true;
+  $("#modalOptions").innerHTML=c.options.map((o,i)=>`<button class="answer-option" data-answer="${i}">${escapeHTML(o)}</button>`).join("");
   $("#challengeModal").classList.add("open");$("#challengeModal").setAttribute("aria-hidden","false");
 }
-function closeChallenge(){
-  $("#challengeModal").classList.remove("open");$("#challengeModal").setAttribute("aria-hidden","true");
-}
-function chooseAnswer(index){
-  if(answered)return;answered=true;
-  const correct=index===activeChallenge.answer;
-  const buttons=[...document.querySelectorAll(".answer-option")];
-  buttons.forEach((button,i)=>{button.disabled=true;if(i===activeChallenge.answer)button.classList.add("correct");else if(i===index)button.classList.add("incorrect");});
-  const feedback=$("#modalFeedback");
-  feedback.textContent=correct?activeChallenge.explanation:"Casi. Revisa la respuesta correcta marcada e inténtalo de nuevo en otro momento.";
-  feedback.classList.add(correct?"good":"bad");
-  if(correct&&!state.completed.includes(activeChallenge.id)){
-    state.completed.push(activeChallenge.id);state.xp+=activeChallenge.xp;
-    state.activity.unshift({title:activeChallenge.title,xp:activeChallenge.xp});state.activity=state.activity.slice(0,8);
-    saveState();updateStats();renderActivity();renderChallenges(currentFilter);
-    showToast(`¡Ganaste ${activeChallenge.xp} XP! ✨`);
-  }else if(correct){showToast("¡Reto repetido! Ya habías ganado estos XP.");}
+function closeChallenge(){$("#challengeModal").classList.remove("open");$("#challengeModal").setAttribute("aria-hidden","true");}
+function chooseAnswer(i){
+  if(answered)return;
+  const c=activeChallenge,fb=$("#modalFeedback"),btns=[...document.querySelectorAll(".answer-option")];
+  if(i!==c.answer){ // incorrecta: se puede reintentar, el reto queda "En progreso"
+    btns[i].disabled=true;btns[i].classList.add("incorrect");
+    fb.textContent="Aún no. Descarta las opciones que no encajan e inténtalo de nuevo.";fb.className="modal-feedback bad";return;
+  }
+  answered=true;btns.forEach(b=>b.disabled=true);btns[i].classList.add("correct");
+  fb.textContent=c.explanation;fb.className="modal-feedback good";
+  if(!state.completed[c.id])completeChallenge(c);else showToast("¡Reto repetido! Ya habías ganado estos XP.");
   $("#modalNext").hidden=false;
 }
-let currentFilter="all";
+function completeChallenge(c){
+  const before=levelInfo(state.xp).n,t=today();
+  state.completed[c.id]=t;delete state.started[c.id];state.xp+=c.xp; // XP solo la primera vez
+  if(!state.days.includes(t))state.days.push(t);
+  state.activity.unshift({title:c.title,xp:c.xp,date:t});state.activity=state.activity.slice(0,60);
+  saveState();updateStats();renderActivity();renderChallenges();
+  showToast(`¡Ganaste ${c.xp} XP! ✨`);
+  const L=levelInfo(state.xp);if(L.n>before)levelUp(L);
+}
+function levelUp(L){
+  const el=document.createElement("div");el.className="levelup";
+  el.innerHTML=`<div><span>🎉</span><strong>¡Subiste de nivel!</strong><p>Nivel ${L.n}: ${L.name}</p></div>`;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),3000);
+}
+
+/* ---------- Mis proyectos ---------- */
+function renderProjects(){
+  const l=$("#projectList");
+  l.innerHTML=state.projects.length?state.projects.map(p=>`<article class="saved-project"><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(p.description)}</p><button data-open-project="${p.id}">Abrir y editar</button> <button data-delete-project="${p.id}">Eliminar proyecto</button></article>`).join(""):'<div class="empty-state">Todavía no tienes proyectos. ¡Agrega tu primera idea arriba!</div>';
+}
+function preview(){
+  $("#edPreview").srcdoc=`<style>${draft.css}</style>${draft.html}<script>${draft.js}<\/script>`;
+}
+function openEditor(id){
+  const p=state.projects.find(x=>x.id===id);if(!p)return;
+  editingId=id;draft={html:p.html||"",css:p.css||"",js:p.js||""};tab="html";
+  $("#edName").value=p.name;$("#edDesc").value=p.description;$("#edCode").value=draft.html;
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab==="html"));
+  preview();$("#editorModal").classList.add("open");$("#editorModal").setAttribute("aria-hidden","false");
+}
+function closeEditor(){$("#editorModal").classList.remove("open");$("#editorModal").setAttribute("aria-hidden","true");$("#edPreview").srcdoc="";}
+function saveProject(){
+  const p=state.projects.find(x=>x.id===editingId),name=$("#edName").value.trim();
+  if(!p)return;if(!name){showToast("El proyecto necesita un nombre.");return;}
+  draft[tab]=$("#edCode").value;
+  Object.assign(p,{name,description:$("#edDesc").value.trim(),...draft});
+  saveState();renderProjects();showToast("Cambios guardados ✅");
+}
+
+/* ---------- Navegación y eventos ---------- */
 function switchView(view){
   const names={inicio:"Inicio",rutas:"Rutas de aprendizaje",retos:"Retos",proyectos:"Mis proyectos"};
-  document.querySelectorAll(".view").forEach(section=>section.classList.toggle("active",section.id===`view-${view}`));
-  document.querySelectorAll(".nav-link").forEach(link=>link.classList.toggle("active",link.dataset.view===view));
-  $("#pageTitle").textContent=names[view]||"Inicio";
-  $("#sidebar").classList.remove("open");
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id===`view-${view}`));
+  document.querySelectorAll(".nav-link").forEach(l=>l.classList.toggle("active",l.dataset.view===view));
+  $("#pageTitle").textContent=names[view]||"Inicio";$("#sidebar").classList.remove("open");
   window.scrollTo({top:0,behavior:"smooth"});
 }
-document.addEventListener("click",event=>{
-  const nav=event.target.closest("[data-view]");
-  if(nav){event.preventDefault();switchView(nav.dataset.view);history.replaceState(null,"",`#${nav.dataset.view}`);}
-  const course=event.target.closest("[data-course]");
-  if(course){switchView("retos");renderChallenges(course.dataset.course==="html"?"html":course.dataset.course==="js"?"js":"logic");}
-  const challenge=event.target.closest("[data-open-challenge]");
-  if(challenge)openChallenge(challenge.dataset.openChallenge);
-  const answer=event.target.closest("[data-answer]");
-  if(answer)chooseAnswer(Number(answer.dataset.answer));
-  const del=event.target.closest("[data-delete-project]");
-  if(del){state.projects=state.projects.filter(p=>p.id!==del.dataset.deleteProject);saveState();renderProjects();showToast("Proyecto eliminado.");}
-  const filter=event.target.closest("[data-filter]");
-  if(filter){currentFilter=filter.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===filter));renderChallenges(currentFilter);}
+document.addEventListener("click",e=>{
+  const g=s=>e.target.closest(s);
+  const nav=g("[data-view]");if(nav){e.preventDefault();switchView(nav.dataset.view);history.replaceState(null,"",`#${nav.dataset.view}`);}
+  const course=g("[data-course]");if(course){switchView("retos");setFilter(course.dataset.course);} // cada ruta muestra solo sus retos
+  const ch=g("[data-open-challenge]");if(ch)openChallenge(ch.dataset.openChallenge);
+  const ans=g("[data-answer]");if(ans)chooseAnswer(Number(ans.dataset.answer));
+  const f=g(".filter[data-filter]");if(f)setFilter(f.dataset.filter);
+  const op=g("[data-open-project]");if(op)openEditor(op.dataset.openProject);
+  const del=g("[data-delete-project]");
+  if(del&&confirm("¿Eliminar este proyecto? No se puede deshacer.")){state.projects=state.projects.filter(p=>p.id!==del.dataset.deleteProject);saveState();renderProjects();showToast("Proyecto eliminado.");}
+  const t=g("[data-tab]");
+  if(t){draft[tab]=$("#edCode").value;tab=t.dataset.tab;$("#edCode").value=draft[tab];document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b===t));}
 });
 $("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
 $("#modalClose").addEventListener("click",closeChallenge);
-$("#challengeModal").addEventListener("click",event=>{if(event.target===$("#challengeModal"))closeChallenge();});
-$("#modalNext").addEventListener("click",()=>{closeChallenge();});
-$("#projectForm").addEventListener("submit",event=>{
-  event.preventDefault();
-  const name=$("#projectName").value.trim(),description=$("#projectDescription").value.trim();
-  if(!name||!description)return;
-  state.projects.unshift({id:Date.now().toString(),name,description});
-  saveState();renderProjects();event.target.reset();showToast("¡Proyecto guardado! 🚀");
+$("#modalNext").addEventListener("click",closeChallenge);
+$("#challengeModal").addEventListener("click",e=>{if(e.target.id==="challengeModal")closeChallenge();});
+$("#editorClose").addEventListener("click",closeEditor);
+$("#editorModal").addEventListener("click",e=>{if(e.target.id==="editorModal")closeEditor();});
+$("#edSave").addEventListener("click",saveProject);
+let pvTimer;$("#edCode").addEventListener("input",()=>{draft[tab]=$("#edCode").value;clearTimeout(pvTimer);pvTimer=setTimeout(preview,400);});
+$("#projectForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("#projectName").value.trim(),description=$("#projectDescription").value.trim();if(!name||!description)return;
+  state.projects.unshift({id:Date.now().toString(),name,description,
+    html:"<h1>¡Hola, SkillUp!</h1>\n<p>Haz clic en el título.</p>",css:"h1{color:#6c4cf1;font-family:sans-serif}",js:"document.querySelector('h1').addEventListener('click',()=>alert('¡Funciona!'));"});
+  saveState();renderProjects();e.target.reset();showToast("¡Proyecto guardado! 🚀");
 });
-window.addEventListener("hashchange",()=>{const view=location.hash.slice(1);if(["inicio","rutas","retos","proyectos"].includes(view))switchView(view);});
+const VIEWS=["inicio","rutas","retos","proyectos"];
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v))switchView(v);});
+$("#eyebrowDay").innerHTML=`${new Date().toLocaleDateString("es",{weekday:"long"}).toUpperCase()} DE NUEVAS IDEAS <span class="tiny-star">✦</span>`;
 updateStats();renderActivity();renderChallenges();renderProjects();
-const initial=location.hash.slice(1);if(["inicio","rutas","retos","proyectos"].includes(initial))switchView(initial);
+if(VIEWS.includes(location.hash.slice(1)))switchView(location.hash.slice(1));
