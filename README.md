@@ -10,7 +10,8 @@ SkillUp es un prototipo educativo para jóvenes que quieren aprender tecnología
 ## Funciones incluidas
 - Dashboard de progreso, XP y nivel.
 - Navegación entre Inicio, Rutas, Retos y Mis proyectos.
-- Retos interactivos de HTML, JavaScript y lógica.
+- 12 retos en 3 rutas (Fundamentos web, JavaScript y Python) con estados Resolver / Continuar / Repetir.
+- Niveles automáticos, racha real, progreso por ruta y editor de proyectos HTML/CSS/JS con vista previa.
 - XP por completar retos.
 - Guardado de progreso y proyectos en `localStorage`.
 - Diseño adaptable a celular y computador.
