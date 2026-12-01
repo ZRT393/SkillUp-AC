@@ -2,7 +2,7 @@
 const API=window.SKILLUP_API||""; // URL del backend (config.js)
 const ROUTES={html:"Fundamentos web",js:"JavaScript",python:"Python"};
 // Rangos de XP por nivel (ajustables): [XP mínimo, nombre]
-const LEVELS=[[0,"Explorador"],[50,"Aprendiz"],[120,"Creador"],[200,"Desarrollador"],[320,"Maestro"],[450,"Innovador"]];
+const LEVELS=[[0,"Explorador"],[100,"Aprendiz"],[250,"Creador"],[450,"Desarrollador"],[750,"Maestro"],[1100,"Innovador"]];
 // [id, ruta, título, descripción, pregunta, opciones, índice correcto, xp, explicación]
 const RAW=[
 ["link","html","Etiqueta misteriosa","Reconoce una etiqueta esencial de HTML.","¿Qué etiqueta HTML se utiliza para crear un enlace a otra página?",["<link>","<a>","<href>","<url>"],1,40,"¡Correcto! La etiqueta <a> crea enlaces; href indica el destino."],
@@ -22,9 +22,31 @@ const RAW=[
 ["logic","python","Lógica rápida","Piensa como programador.","Si x = 4 y luego x = x + 3, ¿cuánto vale x?",["4","7","12","43"],1,40,"El valor inicial era 4; al sumarle 3 queda 7."],
 ["pyprint","python","Hola, Python","Tu primera salida en pantalla.","¿Qué función muestra texto en pantalla en Python?",["echo()","print()","console.log()","show()"],1,40,"print() muestra texto o valores en la consola."],
 ["pyloop","python","Ciclos","Repite acciones.","¿Qué palabra inicia un ciclo que recorre una lista en Python?",["for","loop","each","repeat"],0,50,"for recorre cada elemento de una secuencia."],
-["pylist","python","Listas en Python","Guarda varios valores.","¿Cómo se crea una lista en Python?",["(1, 2, 3)","{1, 2, 3}","[1, 2, 3]","<1, 2, 3>"],2,50,"Las listas usan corchetes []. Los paréntesis crean tuplas."]
+["pylist","python","Listas en Python","Guarda varios valores.","¿Cómo se crea una lista en Python?",["(1, 2, 3)","{1, 2, 3}","[1, 2, 3]","<1, 2, 3>"],2,50,"Las listas usan corchetes []. Los paréntesis crean tuplas."],
+["htmllist","html","Listas","Organiza elementos.","¿Qué etiqueta crea una lista con viñetas?",["<ol>","<ul>","<li>","<list>"],1,40,"<ul> crea listas con viñetas; <ol> las numera y <li> es cada elemento."],
+["htmlform","html","Formularios","Recoge datos del usuario.","¿Qué etiqueta crea un campo donde el usuario escribe una línea de texto?",["<text>","<input>","<field>","<write>"],1,40,"<input> con type=\"text\" crea un campo de texto."],
+["cssflex","html","Flexbox","Alinea elementos.","¿Qué declaración activa Flexbox en un contenedor?",["display: flex;","flex: container;","layout: flex;","position: flex;"],0,50,"display: flex convierte al contenedor en flexible."],
+["csshover","html","Efecto al pasar el mouse","Pseudo-clases.","¿Qué pseudo-clase aplica estilos cuando el mouse está sobre un elemento?",[":active",":hover",":focus",":over"],1,50,":hover se activa al pasar el cursor."],
+["htmlsem","html","HTML semántico","Etiquetas con significado.","¿Qué etiqueta representa el menú de navegación principal de un sitio?",["<menu>","<nav>","<links>","<aside>"],1,40,"<nav> agrupa los enlaces de navegación principales."],
+["cssmedia","html","Diseño responsive","Adáptate a cualquier pantalla.","¿Qué regla CSS aplica estilos solo en ciertos tamaños de pantalla?",["@screen","@media","@responsive","@size"],1,60,"@media permite estilos distintos según el ancho de pantalla."],
+["jsconst","js","Constantes","Valores fijos.","¿Qué pasa si intentas reasignar una variable declarada con const?",["Cambia sin problema","Da un error","Se vuelve undefined","Se borra"],1,50,"const no permite reasignar: JavaScript lanza un error."],
+["jstypeof","js","Tipos de datos","Conoce tus valores.","¿Qué devuelve typeof \"hola\"?",["\"text\"","\"string\"","\"char\"","\"word\""],1,50,"Los textos son de tipo string."],
+["jsloop","js","Ciclos for","Repite acciones.","¿Cuántas veces se ejecuta for(let i=0; i<3; i++){}?",["2","3","4","Infinitas"],1,50,"i toma los valores 0, 1 y 2: son 3 repeticiones."],
+["jsmap","js","Transformar listas","Métodos de arreglos.","¿Qué método crea un arreglo nuevo aplicando una función a cada elemento?",["forEach()","map()","push()","find()"],1,60,"map() devuelve un arreglo nuevo con el resultado de cada elemento."],
+["jseq","js","Comparaciones","Igualdad estricta.","¿Qué devuelve 5 === \"5\"?",["true","false","undefined","Error"],1,60,"=== compara valor y tipo: un número y un texto no son iguales."],
+["jsobj","js","Objetos","Agrupa datos.","Si user = {nombre: \"Ana\"}, ¿cómo lees el nombre?",["user.nombre","user[nombre()]","user->nombre","nombre.user"],0,50,"Se accede a una propiedad con punto: user.nombre."],
+["pyvar","python","Variables","Guarda valores.","¿Cuál es una forma válida de crear una variable en Python?",["int edad = 15","edad = 15","var edad = 15","let edad = 15"],1,40,"En Python basta con nombre = valor, sin declarar el tipo."],
+["pyinput","python","Pedir datos","Interactúa con el usuario.","¿Qué función lee el texto que escribe el usuario?",["scan()","input()","read()","get()"],1,40,"input() pide un texto al usuario y lo devuelve."],
+["pyrange","python","range()","Cuenta con ciclos.","¿Qué números genera range(3)?",["1, 2, 3","0, 1, 2","0, 1, 2, 3","3, 2, 1"],1,50,"range(3) produce 0, 1 y 2."],
+["pylen","python","Longitud","Mide colecciones.","¿Qué devuelve len([4, 8, 15])?",["2","3","15","27"],1,40,"len() cuenta los elementos: hay 3."],
+["pydict","python","Diccionarios","Pares clave-valor.","Si d = {\"a\": 1}, ¿qué devuelve d[\"a\"]?",["\"a\"","1","None","Error"],1,60,"Se accede al valor usando su clave."],
+["pyindent","python","Indentación","Bloques de código.","¿Cómo delimita Python los bloques de código?",["Con llaves { }","Con indentación (espacios)","Con paréntesis ( )","Con punto y coma ;"],1,60,"En Python la indentación define qué líneas pertenecen al bloque."]
 ];
-const challengeData=RAW.map(([id,type,title,description,question,options,answer,xp,explanation])=>({id,type,title,description,question,options,answer,xp,explanation}));
+// Las opciones se mezclan en cada carga para que la respuesta correcta no esté siempre en el mismo lugar
+const challengeData=RAW.map(([id,type,title,description,question,options,answer,xp,explanation])=>{
+  const ok=options[answer],o=[...options].sort(()=>Math.random()-.5);
+  return {id,type,title,description,question,options:o,answer:o.indexOf(ok),xp,explanation};
+});
 
 const USER=localStorage.getItem("skillupUser"); // sesión de DEMO (sin contraseña); la autenticación real llega con el backend
 const KEY="skillupState2:"+(USER||"invitado"); // datos separados por usuario // clave nueva: evita heredar el progreso ficticio de la versión anterior
