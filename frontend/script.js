@@ -1,4 +1,5 @@
 /* SkillUp · Fase 1 — frontend con localStorage (demo). La persistencia definitiva vendrá con el backend. */
+const API=window.SKILLUP_API||""; // URL del backend (config.js)
 const ROUTES={html:"Fundamentos web",js:"JavaScript",python:"Python"};
 // Rangos de XP por nivel (ajustables): [XP mínimo, nombre]
 const LEVELS=[[0,"Explorador"],[50,"Aprendiz"],[120,"Creador"],[200,"Desarrollador"],[320,"Maestro"],[450,"Innovador"]];
@@ -208,14 +209,29 @@ $("#contactForm").addEventListener("submit",e=>{
   if(!r.name||!r.message){showToast("Completa tu nombre y la descripción.");return;}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)){showToast("Escribe un correo válido.");return;}
   const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="Enviando…";
-  setTimeout(()=>{
-    try{const l=JSON.parse(localStorage.getItem("skillupReports")||"[]");l.push(r);localStorage.setItem("skillupReports",JSON.stringify(l));e.target.reset();showToast("Reporte enviado. ¡Gracias!");}
-    catch{showToast("No se pudo enviar. Inténtalo de nuevo.");}
-    btn.disabled=false;btn.innerHTML="Enviar reporte <span>↗</span>";
-  },700);
+  fetch(`${API}/api/reports`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)})
+    .then(res=>{if(!res.ok)throw new Error();e.target.reset();showToast("Reporte enviado. ¡Gracias!");})
+    .catch(()=>showToast("No se pudo enviar el reporte. Inténtalo más tarde."))
+    .finally(()=>{btn.disabled=false;btn.innerHTML="Enviar reporte <span>↗</span>";});
 });
 window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(VIEWS.includes(v))switchView(v);});
 $("#eyebrowDay").innerHTML=`${new Date().toLocaleDateString("es",{weekday:"long"}).toUpperCase()} DE NUEVAS IDEAS <span class="tiny-star">✦</span>`;
 $("#pfNameIn").value=USER||"";if(USER)$("#loginScreen").remove();
 updateStats();renderActivity();renderChallenges();renderProjects();
 if(VIEWS.includes(location.hash.slice(1)))switchView(location.hash.slice(1));
+
+/* SkillUp AI: chat con el tutor (la clave de la IA vive solo en el backend) */
+const aiHistory=[];
+$("#aiForm").addEventListener("submit",async e=>{
+  e.preventDefault();const q=$("#aiInput").value.trim(),log=$("#aiLog");if(!q)return;
+  log.insertAdjacentHTML("beforeend",`<p class="ai-me">${escapeHTML(q)}</p>`);$("#aiInput").value="";
+  const bot=document.createElement("p");bot.className="ai-bot";bot.textContent="Pensando…";log.appendChild(bot);log.scrollTop=log.scrollHeight;
+  aiHistory.push({role:"user",content:q});
+  try{
+    const res=await fetch(`${API}/api/ai/chat`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:aiHistory.slice(-10),
+      context:{level:levelInfo(state.xp).name,xp:state.xp,completed:challengeData.filter(c=>state.completed[c.id]).map(c=>c.title)}})});
+    const d=await res.json();if(!res.ok)throw new Error(d.error);
+    bot.textContent=d.reply;aiHistory.push({role:"assistant",content:d.reply});
+  }catch{bot.textContent="SkillUp AI no está disponible ahora. Prueba más tarde o escribe al administrador más abajo.";aiHistory.pop();}
+  log.scrollTop=log.scrollHeight;
+});

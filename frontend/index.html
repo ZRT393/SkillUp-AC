@@ -171,7 +171,9 @@
       </section>
       <section class="view" id="view-ayuda">
         <div class="page-intro"><p class="eyebrow">ESTAMOS PARA AYUDARTE</p><h1>Centro de ayuda</h1><p class="subheading">Tres formas de recibir ayuda.</p></div>
-        <div class="panel"><h2>1. SkillUp AI</h2><p>Tu tutor con inteligencia artificial estará disponible muy pronto.</p></div>
+        <div class="panel"><h2>1. SkillUp AI</h2><p>Pregúntame dudas de código o pide ideas. Te guío, no te doy todo resuelto.</p>
+          <div id="aiLog" class="ai-log" aria-live="polite"></div>
+          <form id="aiForm"><input id="aiInput" maxlength="500" placeholder="Escribe tu duda…" required><button class="primary-button" type="submit">Preguntar <span>↗</span></button></form></div>
         <div class="panel faq"><h2>2. Preguntas frecuentes</h2>
           <details><summary>¿Cómo gano XP?</summary><p>Resolviendo retos correctamente. Cada reto da XP solo la primera vez.</p></details>
           <details><summary>¿Por qué no sube mi racha?</summary><p>Debes completar al menos un reto nuevo cada día, sin saltarte ninguno.</p></details>
@@ -210,6 +212,7 @@
 <button class="primary-button" id="edSave">Guardar cambios</button></div></div>
 <div class="login" id="loginScreen"><form id="loginForm"><div class="brand-mark">S<span>+</span></div><h1>Bienvenido a SkillUp</h1><p>Escribe tu nombre de usuario para entrar. Tu progreso se guarda por usuario en este navegador (modo demo).</p><input id="loginName" maxlength="20" placeholder="Tu nombre de usuario" required autofocus><button class="primary-button" type="submit">Entrar <span>↗</span></button></form></div>
   <div class="toast" id="toast" role="status"></div>
+  <script src="config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

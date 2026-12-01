@@ -23,3 +23,7 @@
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
 .pf-stat{background:#f6f4ff;border-radius:14px;padding:12px}.pf-stat small{display:block}
 .panel+.panel{margin-top:16px}.faq summary{cursor:pointer;font-weight:600;margin:8px 0}
+/* Fase 2: chat de SkillUp AI */
+.ai-log{max-height:260px;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.ai-me,.ai-bot{padding:10px 14px;border-radius:14px;max-width:88%;margin:0;white-space:pre-wrap}
+.ai-me{align-self:flex-end;background:#6c4cf1;color:#fff}.ai-bot{background:#f6f4ff}
