@@ -23,6 +23,8 @@
         <a class="nav-link" href="#rutas" data-view="rutas"><span class="nav-icon">▤</span> Rutas de aprendizaje</a>
         <a class="nav-link" href="#retos" data-view="retos"><span class="nav-icon">⚡</span> Retos</a>
         <a class="nav-link" href="#proyectos" data-view="proyectos"><span class="nav-icon">◇</span> Mis proyectos</a>
+      <a class="nav-link" href="#perfil" data-view="perfil"><span class="nav-icon">☺</span> Perfil</a>
+        <a class="nav-link" href="#ayuda" data-view="ayuda"><span class="nav-icon">?</span> Centro de ayuda</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-promo">
@@ -33,7 +35,7 @@
         </div>
         <div class="profile-mini">
           <div class="avatar">JM</div>
-          <div><strong>Joven creativo</strong><small id="levelName">Explorador</small></div>
+          <div><strong id="profName">Invitado</strong><small id="levelName">Explorador</small></div>
           <button class="more-btn" aria-label="Más opciones">•••</button>
         </div>
       </div>
@@ -53,7 +55,7 @@
         <div class="welcome-row">
           <div>
             <p class="eyebrow" id="eyebrowDay">LUNES DE NUEVAS IDEAS <span class="tiny-star">✦</span></p>
-            <h1>¡Hola, creador! <span class="wave">✌</span></h1>
+            <h1>¡Hola, <span id="helloName">creador</span>! <span class="wave">✌</span></h1>
             <p class="subheading">Cada pequeño reto te acerca a algo increíble.</p>
           </div>
           <div class="welcome-art" aria-hidden="true">
@@ -156,6 +158,36 @@
         </div>
         <div class="project-list" id="projectList"></div>
       </section>
+    <section class="view" id="view-perfil">
+        <div class="page-intro"><p class="eyebrow">TU CUENTA</p><h1>Mi perfil</h1><p class="subheading">Personaliza tu avatar y revisa tus estadísticas.</p></div>
+        <div class="panel pf-panel">
+          <div class="pf-avatars" aria-label="Elegir avatar"><button data-avatar="🙂">🙂</button><button data-avatar="🦊">🦊</button><button data-avatar="🐼">🐼</button><button data-avatar="🚀">🚀</button><button data-avatar="🤖">🤖</button><button data-avatar="🦄">🦄</button></div>
+          <label for="pfNameIn">Nombre de usuario</label><input id="pfNameIn" maxlength="20">
+          <button class="primary-button" id="pfSave" type="button">Guardar nombre</button>
+          <div class="pf-grid" id="pfStats"></div>
+          <h3>Progreso por ruta</h3><ul id="pfRoutes"></ul>
+          <button class="small-button" id="pfLogout" type="button">Cerrar sesión</button>
+        </div>
+      </section>
+      <section class="view" id="view-ayuda">
+        <div class="page-intro"><p class="eyebrow">ESTAMOS PARA AYUDARTE</p><h1>Centro de ayuda</h1><p class="subheading">Tres formas de recibir ayuda.</p></div>
+        <div class="panel"><h2>1. SkillUp AI</h2><p>Tu tutor con inteligencia artificial estará disponible muy pronto.</p></div>
+        <div class="panel faq"><h2>2. Preguntas frecuentes</h2>
+          <details><summary>¿Cómo gano XP?</summary><p>Resolviendo retos correctamente. Cada reto da XP solo la primera vez.</p></details>
+          <details><summary>¿Por qué no sube mi racha?</summary><p>Debes completar al menos un reto nuevo cada día, sin saltarte ninguno.</p></details>
+          <details><summary>¿Perdí mi progreso?</summary><p>Se guarda en este navegador y por usuario. Entra con el mismo nombre de usuario y el mismo navegador.</p></details>
+          <details><summary>¿Cómo creo un proyecto?</summary><p>Ve a Mis proyectos, escribe nombre y descripción, y luego pulsa «Abrir y editar».</p></details>
+        </div>
+        <div class="panel"><h2>3. Contacta al administrador</h2>
+          <form id="contactForm" novalidate>
+            <label for="ctName">Nombre</label><input id="ctName" maxlength="60" required>
+            <label for="ctEmail">Correo electrónico</label><input id="ctEmail" type="email" required>
+            <label for="ctType">Tipo de problema</label><select id="ctType"><option>Error en un reto</option><option>Problema con mi progreso</option><option>Proyectos</option><option>Otro</option></select>
+            <label for="ctMsg">Descripción del problema</label><textarea id="ctMsg" rows="4" maxlength="500" required></textarea>
+            <button class="primary-button" type="submit">Enviar reporte <span>↗</span></button>
+          </form>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -176,7 +208,8 @@
 <textarea id="edCode" rows="9" spellcheck="false" aria-label="Código"></textarea>
 <iframe id="edPreview" title="Vista previa" sandbox="allow-scripts"></iframe>
 <button class="primary-button" id="edSave">Guardar cambios</button></div></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="login" id="loginScreen"><form id="loginForm"><div class="brand-mark">S<span>+</span></div><h1>Bienvenido a SkillUp</h1><p>Escribe tu nombre de usuario para entrar. Tu progreso se guarda por usuario en este navegador (modo demo).</p><input id="loginName" maxlength="20" placeholder="Tu nombre de usuario" required autofocus><button class="primary-button" type="submit">Entrar <span>↗</span></button></form></div>
+  <div class="toast" id="toast" role="status"></div>
   <script src="script.js"></script>
 </body>
 </html>
