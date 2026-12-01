@@ -27,3 +27,7 @@
 .ai-log{max-height:260px;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:8px}
 .ai-me,.ai-bot{padding:10px 14px;border-radius:14px;max-width:88%;margin:0;white-space:pre-wrap}
 .ai-me{align-self:flex-end;background:#6c4cf1;color:#fff}.ai-bot{background:#f6f4ff}
+/* Retos de escribir código */
+.code-box{background:#1c173b;color:#f6f4ff;padding:14px;border-radius:12px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;white-space:pre;margin:0 0 10px;text-align:left}
+#codeForm{display:flex;gap:8px;flex-wrap:wrap}
+#codeIn{flex:1;min-width:140px;padding:10px;border-radius:10px;border:1px solid #ddd;font:inherit;font-family:ui-monospace,Consolas,monospace}
