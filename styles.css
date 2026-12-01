@@ -14,3 +14,12 @@
 .levelup span{font-size:46px;display:block}
 @keyframes lvPop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes lvFade{0%,80%{opacity:1}100%{opacity:0}}
+/* Fase 1b: login, perfil, ayuda */
+.login{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:#f6f4ff}
+.login form{background:#fff;border-radius:24px;padding:32px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px #1c173b1f;animation:lvPop .5s}
+.login input,.panel input,.panel select,.panel textarea{width:100%;margin:6px 0 12px;font:inherit;padding:10px;border-radius:10px;border:1px solid #ddd}
+.pf-avatars{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.pf-avatars button{font-size:26px;width:52px;height:52px;border-radius:50%;border:2px solid #ddd;background:#fff;cursor:pointer}
+.pf-avatars button:hover{border-color:#6c4cf1;transform:scale(1.08)}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.pf-stat{background:#f6f4ff;border-radius:14px;padding:12px}.pf-stat small{display:block}
+.panel+.panel{margin-top:16px}.faq summary{cursor:pointer;font-weight:600;margin:8px 0}
