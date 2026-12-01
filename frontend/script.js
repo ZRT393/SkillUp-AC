@@ -200,7 +200,7 @@ function switchView(view){
   const names={inicio:"Inicio",rutas:"Rutas de aprendizaje",retos:"Retos",proyectos:"Mis proyectos",perfil:"Perfil",ayuda:"Centro de ayuda"};
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id===`view-${view}`));
   document.querySelectorAll(".nav-link").forEach(l=>l.classList.toggle("active",l.dataset.view===view));
-  $("#pageTitle").textContent=names[view]||"Inicio";$("#sidebar").classList.remove("open");
+  $("#pageTitle").textContent=names[view]||"Inicio";$("#aiFab").hidden=view==="ayuda";$("#sidebar").classList.remove("open");
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",e=>{
@@ -290,4 +290,10 @@ document.addEventListener("submit",e=>{
   fb.textContent=c.explanation;fb.className="modal-feedback good";
   if(!state.completed[c.id])completeChallenge(c);else showToast("¡Reto repetido! Ya habías ganado estos XP.");
   $("#modalNext").hidden=false;
+});
+
+/* Botón flotante: lleva directo al chat de SkillUp AI desde cualquier sección */
+$("#aiFab").addEventListener("click",()=>{
+  switchView("ayuda");history.replaceState(null,"","#ayuda");
+  setTimeout(()=>{$("#aiForm").scrollIntoView({behavior:"smooth",block:"center"});$("#aiInput").focus({preventScroll:true});},350);
 });
